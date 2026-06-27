@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: token-burn
+  namespace: token-burn
+  labels:
+    app.kubernetes.io/name: token-burn
+    app.kubernetes.io/version: "1"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: token-burn
+  template:
+    metadata:
+      labels:
+        app: token-burn
+    spec:
+      # Pull image from Gitea container registry.
+      # Registry secret: kubectl create secret docker-registry gitea-registry \
+      #   --namespace token-burn \
+      #   --docker-server=truenas-scale-1.tail5a208d.ts.net:30008 \
+      #   --docker-username=<user> --docker-password=<token>
+      imagePullSecrets:
+        - name: gitea-registry
+
+      containers:
+        - name: token-burn
+          # Image is built and pushed by .gitea/workflows/ci.yml.
+          # Tag is the short Git SHA so every commit is traceable.
+          image: truenas-scale-1.tail5a208d.ts.net:30008/cloud-byte-consulting/token-dashboard:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3000"
+            - name: HOSTNAME
+              value: "0.0.0.0"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 3
+
+      # data/daily-burn.sample.json is baked into the image at build time.
+      # To serve a live file without rebuilding, mount it as a ConfigMap:
+      #   volumes:
+      #     - name: sample-data
+      #       configMap:
+      #         name: token-burn-data
+      #   volumeMounts:
+      #     - name: sample-data
+      #       mountPath: /app/data/daily-burn.sample.json
+      #       subPath: daily-burn.sample.json
+      #       readOnly: true

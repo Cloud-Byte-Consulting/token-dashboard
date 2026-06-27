@@ -1,0 +1,34 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next
+/out
+
+# production
+/build
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env / secrets — never commit (but .env.example templates are safe to commit)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# PRIVATE working data — keep raw evidence, client names, prompt text OUT of git.
+# Only the scrubbed data/daily-burn.sample.json is safe to share/deploy.
+/data/daily-burn.local.json
+/data/manual.json
+/data/*.private.json
+/data/raw/
+
+# Runner secrets — never commit the registration token
+/deploy/runner/.env

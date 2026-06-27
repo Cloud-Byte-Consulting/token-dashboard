@@ -1,0 +1,66 @@
+# CI pipeline: build Docker image → push to Gitea container registry.
+#
+# Triggers on every push to main.  The image is tagged with both the short
+# Git SHA (immutable, used for cluster rollouts) and `latest` (convenience).
+#
+# Prerequisites (set these in Gitea repo Settings → Secrets):
+#   REGISTRY_USER   — your Gitea username
+#   REGISTRY_TOKEN  — a Gitea "packages" personal access token (read+write packages)
+#
+# After the image is pushed, apply to the cluster:
+#   kubectl apply -k deploy/k8s/
+# or pin to the new SHA tag:
+#   kubectl set image deployment/token-burn \
+#     token-burn=truenas-scale-1.tail5a208d.ts.net:30008/cloud-byte-consulting/token-dashboard:<sha> \
+#     -n token-burn
+
+name: Build and push image
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  REGISTRY: truenas-scale-1.tail5a208d.ts.net:30008
+  IMAGE: cloud-byte-consulting/token-dashboard
+
+jobs:
+  build:
+    runs-on: ubuntu-latest   # requires a Gitea Actions runner on your network
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image tag (short SHA)
+        id: meta
+        run: echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Gitea registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          # Two tags: immutable SHA for cluster pinning + latest for convenience
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ steps.meta.outputs.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE }}:latest
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE }}:buildcache
+          cache-to:   type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE }}:buildcache,mode=max
+
+      - name: Print deploy command
+        run: |
+          echo "Image ready. To roll out to the cluster:"
+          echo "  kubectl set image deployment/token-burn \\"
+          echo "    token-burn=${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ steps.meta.outputs.sha }} \\"
+          echo "    -n token-burn"

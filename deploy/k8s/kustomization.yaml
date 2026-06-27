@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Apply everything in order:
+#   kubectl apply -k deploy/k8s/
+#
+# Override the image tag for a specific release:
+#   kubectl apply -k deploy/k8s/ --set-image token-burn=...:<sha>
+#   OR edit images[] below and re-apply.
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+# Pin to a specific image digest / SHA tag built by CI:
+# images:
+#   - name: truenas-scale-1.tail5a208d.ts.net:30008/cloud-byte-consulting/token-dashboard
+#     newTag: "abc1234"

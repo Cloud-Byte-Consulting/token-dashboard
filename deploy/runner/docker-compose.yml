@@ -1,0 +1,86 @@
+# Gitea Actions runner for the token-burn CI pipeline.
+#
+# Run this on any Docker host that can reach both:
+#   - Gitea  (truenas-scale-1.tail5a208d.ts.net:30008)
+#   - your k8s cluster (for optional kubectl rollout steps)
+#
+# ── One-time setup ──────────────────────────────────────────────────────────
+#
+# 1. Get a runner registration token:
+#      Gitea → (repo) Settings → Actions → Runners → Create new runner
+#      Copy the token shown — it is only displayed once.
+#
+# 2. Create the .env file next to this compose file:
+#      echo "GITEA_RUNNER_TOKEN=<paste-token-here>" > .env
+#      echo "GITEA_INSTANCE_URL=http://truenas-scale-1.tail5a208d.ts.net:30008" >> .env
+#
+# 3. Start the runner:
+#      docker compose up -d
+#
+# 4. Verify it appears in Gitea:
+#      Gitea → (repo) Settings → Actions → Runners
+#      Status should change from "Offline" to "Idle" within ~30 s.
+#
+# ── Ongoing ─────────────────────────────────────────────────────────────────
+#
+# The runner auto-registers on first start using the token, then stores its
+# state in ./data/  (persisted via the named volume).  Subsequent restarts
+# do NOT need the token again — .env can be cleared or removed after first run.
+#
+# To update the runner image:
+#      docker compose pull && docker compose up -d
+#
+# Logs:
+#      docker compose logs -f
+
+services:
+  runner:
+    image: gitea/act_runner:latest
+    restart: unless-stopped
+
+    # The runner needs Docker-in-Docker to build images.
+    # On TrueNAS Scale, mount the host socket if the runner container
+    # runs on the same node as Docker; otherwise point DOCKER_HOST at
+    # a remote Docker daemon or use the dind sidecar pattern (see below).
+    volumes:
+      - runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    environment:
+      # Required on first start — can be cleared after registration.
+      GITEA_INSTANCE_URL: ${GITEA_INSTANCE_URL:-http://truenas-scale-1.tail5a208d.ts.net:30008}
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${GITEA_RUNNER_TOKEN:-}
+
+      # Label this runner so the workflow's `runs-on: ubuntu-latest`
+      # resolves to the node:22 Docker image.
+      GITEA_RUNNER_LABELS: "ubuntu-latest:docker://node:22,node22:docker://node:22"
+
+      # Runner name — change to match the host for easier identification.
+      GITEA_RUNNER_NAME: "truenas-act-runner"
+
+      # Capacity: how many jobs can run in parallel on this runner.
+      GITEA_RUNNER_CAPACITY: "2"
+
+    # ── Docker-in-Docker sidecar (alternative to host socket above) ─────────
+    # Uncomment this block and comment out the socket volume mount above if
+    # you want full isolation (recommended for multi-tenant runners):
+    #
+    # depends_on:
+    #   - dind
+    # environment:
+    #   DOCKER_HOST: tcp://dind:2376
+    #   DOCKER_TLS_CERTDIR: ""
+    #
+    # ── dind service ─────────────────────────────────────────────────────────
+    # dind:
+    #   image: docker:dind
+    #   restart: unless-stopped
+    #   privileged: true
+    #   environment:
+    #     DOCKER_TLS_CERTDIR: ""
+    #   volumes:
+    #     - dind-storage:/var/lib/docker
+
+volumes:
+  runner-data:
+  # dind-storage:   # uncomment if using dind sidecar

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: token-burn
+  namespace: token-burn
+  labels:
+    app.kubernetes.io/name: token-burn
+spec:
+  selector:
+    app: token-burn
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+  type: ClusterIP

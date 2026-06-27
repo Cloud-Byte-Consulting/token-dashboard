@@ -1,0 +1,37 @@
+{
+  "_comment": "Hand-entered ACTIVITY + ESTIMATE + driver/evidence, merged by `npm run data`. EXACT token lanes (Codex, Claude Code) are filled automatically from logs and should NOT be put here. Keep real evidence text here (this file can stay private); the build scrubs it for the shareable sample.",
+
+  "exports": [
+    {
+      "_comment": "Optional: point at chat exports to auto-count activity. Paths are relative to the project root. Remove entries you don't use.",
+      "source": "chatgpt",
+      "file": "data/raw/chatgpt-conversations.json"
+    },
+    {
+      "source": "claude",
+      "file": "data/raw/claude-conversations.json"
+    }
+  ],
+
+  "rows": [
+    {
+      "_comment": "One object per day you want to annotate. Only include the fields you have; the rest stay 0. driver + evidence describe what the day was for.",
+      "date": "2026-06-05",
+
+      "copilot_prompts": 0,
+      "copilot_agent_messages": 0,
+      "github_copilot_chats": 0,
+      "gemini_conversations": 0,
+      "gemini_messages": 0,
+      "cursor_requests": 0,
+      "cursor_calls": 0,
+
+      "chat_tokens_low": 0,
+      "chat_tokens_high": 0,
+      "confidence": "rough",
+
+      "driver": "shipping",
+      "evidence": "PRIVATE note — scrubbed automatically in the shareable sample"
+    }
+  ]
+}

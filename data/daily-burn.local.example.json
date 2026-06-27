@@ -1,0 +1,32 @@
+[
+  {
+    "_comment": "PRIVATE working file template. Copy to daily-burn.local.json (gitignored) and keep raw detail here. Scrub before promoting a row into daily-burn.sample.json for sharing/deploy.",
+    "date": "2026-06-05",
+
+    "codex_tokens": 0,
+    "claude_code_tokens": 0,
+    "claude_code_calls": 0,
+    "api_tokens": 0,
+    "azure_openai_tokens": 0,
+
+    "chatgpt_conversations": 0,
+    "chatgpt_messages": 0,
+    "chatgpt_files": 0,
+    "claude_chat_conversations": 0,
+    "claude_chat_messages": 0,
+    "copilot_prompts": 0,
+    "copilot_agent_messages": 0,
+    "github_copilot_chats": 0,
+    "gemini_conversations": 0,
+    "gemini_messages": 0,
+    "cursor_requests": 0,
+    "cursor_calls": 0,
+
+    "chat_tokens_low": 0,
+    "chat_tokens_high": 0,
+    "confidence": "rough",
+
+    "driver": "shipping",
+    "evidence": "PRIVATE: real ticket id / client / repo path goes here, never in the shared sample"
+  }
+]

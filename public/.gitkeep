@@ -1,0 +1,1 @@
+# keep this directory: the Dockerfile COPYs /app/public, and Next.js needs it to exist

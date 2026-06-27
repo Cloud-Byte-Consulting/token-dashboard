@@ -1,0 +1,18 @@
+# Development / Node
+node_modules
+.next
+npm-debug.log*
+
+# Private data — NEVER goes into the Docker image
+data/daily-burn.local.json
+data/manual.json
+data/*.private.json
+data/raw/
+
+# Git / tooling
+.git
+.gitignore
+.env*
+
+# Skill / reference docs (not needed at runtime)
+skill/

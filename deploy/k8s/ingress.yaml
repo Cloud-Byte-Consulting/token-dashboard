@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: token-burn
+  namespace: token-burn
+  labels:
+    app.kubernetes.io/name: token-burn
+  annotations:
+    # Uncomment to enable automatic TLS via cert-manager:
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
+    #
+    # Uncomment to restrict to Tailscale CIDR (no public exposure):
+    # nginx.ingress.kubernetes.io/whitelist-source-range: "100.64.0.0/10"
+    #
+    # Uncomment for basic-auth gate:
+    # nginx.ingress.kubernetes.io/auth-type: basic
+    # nginx.ingress.kubernetes.io/auth-secret: token-burn-basic-auth
+    # nginx.ingress.kubernetes.io/auth-realm: "Token Burn Dashboard"
+spec:
+  # ingressClassName: nginx   # uncomment if you have multiple ingress controllers
+  rules:
+    - host: token-burn.local   # replace with your actual hostname / tailnet name
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: token-burn
+                port:
+                  number: 80
+  # tls:                       # uncomment once cert-manager / TLS secret is ready
+  #   - hosts:
+  #       - token-burn.local
+  #     secretName: token-burn-tls
