@@ -8,6 +8,16 @@ Built across **Codex, Claude Code, ChatGPT, Claude chat, Microsoft Copilot, Gemi
 Cursor**. The dashboard keeps three lanes strictly separate and never adds a guess to a
 measured number.
 
+## Part of the Governed Agentic Platform
+
+This repo is the **TOKEN/cost plane** of the Open Engine platform — a read-only cost-visibility
+dashboard that reads agent-harness logs (`~/.claude`, `~/.codex` jsonl) one-way; the engine is
+unaware of it. Start at [the platform getting-started guide](https://github.com/Cloud-Byte-Consulting/agentic-harness/blob/main/GETTING_STARTED.md).
+
+Sibling pillars:
+- [Cachy](https://github.com/Cloud-Byte-Consulting/Cachy) and [teo](https://github.com/Cloud-Byte-Consulting/teo) — the rest of the token/cost pillar.
+- [omnigent](https://github.com/Cloud-Byte-Consulting/omnigent) — the agent harness whose logs this dashboard reads.
+
 ## The three lanes (honesty rules)
 
 | Lane | Sources | What it is |
